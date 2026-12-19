@@ -1,46 +1,62 @@
-# SalesTrack | Product Management REST API
+# SalesTrack | Product Management Dashboard
 
-**English | Português**
+**Java • Spring Boot • PostgreSQL • JavaScript • Chart.js**
 
-## English
+A full-stack learning project featuring a REST API, PostgreSQL persistence and an interactive product management dashboard.
 
-### About the Project
+*Um link potencialmente inseguro foi removido* | *Um link potencialmente inseguro foi removido*
 
-SalesTrack is a backend application developed with Java, Spring Boot, and PostgreSQL to manage products through RESTful APIs.
+---
 
-The project demonstrates backend development, database integration, CRUD operations, and input validation.
+## Português
 
-### Technologies
+### Sobre o projeto
 
-- Java
-- Spring Boot
-- Spring Data JPA / Hibernate
-- PostgreSQL
-- Maven
-- Git and GitHub
-- Jakarta Bean Validation
+O **SalesTrack** é uma aplicação web para gerenciamento e visualização de produtos, desenvolvida para demonstrar conhecimentos práticos em desenvolvimento backend, integração com banco de dados e visualização de informações.
 
-### Features
+A aplicação utiliza Java e Spring Boot para disponibilizar APIs REST, PostgreSQL para persistência dos dados e HTML, CSS, JavaScript e Chart.js para apresentar um dashboard interativo.
 
-- Create new products
-- List all products
-- Retrieve products by ID
-- Update product information
-- Delete products
-- Validate required fields and positive prices
-- Persist data in PostgreSQL
+### Funcionalidades implementadas
 
-### REST API Endpoints
+- Cadastro de produtos com nome e preço.
+- Listagem e consulta de produtos por ID.
+- Atualização e exclusão por meio da API REST.
+- Dashboard com gráfico de preços.
+- Pesquisa de produtos pelo nome.
+- Indicadores de quantidade, preço médio e maior preço.
+- Atualização dos indicadores após o cadastro.
+- Integração entre frontend, backend e PostgreSQL.
 
-| Method | Endpoint | Description |
+### Tecnologias
+
+| Camada | Tecnologias |
+|---|---|
+| Backend | Java, Spring Boot |
+| Persistência | PostgreSQL, Spring Data JPA, Hibernate |
+| Frontend | HTML5, CSS3, JavaScript |
+| Visualização | Chart.js |
+| Build | Maven |
+| Versionamento | Git, GitHub |
+
+### Arquitetura
+
+O frontend consome a API REST por requisições HTTP e recebe os produtos em JSON.
+
+**Fluxo:** Dashboard → ProdutoController → ProdutoRepository → PostgreSQL
+
+A entidade `Produto` representa os dados armazenados no banco. O Spring Data JPA gerencia as operações de persistência.
+
+### Endpoints da API
+
+| Método | Endpoint | Descrição |
 |---|---|---|
-| GET | `/produtos` | List all products |
-| GET | `/produtos/{id}` | Find product by ID |
-| POST | `/produtos` | Create a product |
-| PUT | `/produtos/{id}` | Update a product |
-| DELETE | `/produtos/{id}` | Delete a product |
+| GET | `/produtos` | Listar produtos |
+| GET | `/produtos/{id}` | Consultar produto |
+| POST | `/produtos` | Cadastrar produto |
+| PUT | `/produtos/{id}` | Atualizar produto |
+| DELETE | `/produtos/{id}` | Excluir produto |
 
-### Example Request
+Exemplo de cadastro:
 
 ```json
 {
@@ -49,76 +65,106 @@ The project demonstrates backend development, database integration, CRUD operati
 }
 ```
 
-### Running Locally
+### Como executar localmente
 
-1. Install Java 21 or a compatible newer JDK, Maven, and PostgreSQL.
-2. Create a PostgreSQL database named `salestrack_db`.
-3. Configure the database connection in `application.properties`.
-4. Set the `DB_PASSWORD` environment variable locally.
-5. Run:
+**Pré-requisitos:** JDK compatível com Java 21, PostgreSQL e Maven Wrapper incluído no projeto.
+
+1. Clone o repositório:
 
 ```bash
-./mvnw spring-boot:run
+git clone https://github.com/Maristelacosta-jpg/salestrack-springboot.git
+cd salestrack-springboot
 ```
 
-On Windows PowerShell:
+2. Crie o banco de dados PostgreSQL:
+
+```sql
+CREATE DATABASE salestrack_db;
+```
+
+3. Configure `src/main/resources/application.properties` com a URL, usuário e variável de ambiente da senha do banco.
+
+4. No PowerShell, configure a senha localmente:
+
+```powershell
+$env:DB_PASSWORD = "SUA_SENHA_LOCAL"
+```
+
+5. Inicie a aplicação:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-6. Access `http://localhost:8080/produtos`.
+6. Acesse:
+
+- API: `http://localhost:8080/produtos`
+- Dashboard: `http://localhost:8080/grafico.html`
+
+O gráfico utiliza Chart.js por CDN e requer acesso à internet para carregar a biblioteca.
+
+### Próximas melhorias
+
+- [ ] Implementar camada Service.
+- [ ] Adicionar testes automatizados.
+- [ ] Criar edição e exclusão diretamente no dashboard.
+- [ ] Implementar autenticação e autorização.
+- [ ] Containerizar a aplicação com Docker.
+- [ ] Desenvolver uma interface Angular.
+- [ ] Configurar CI/CD.
 
 ---
 
-## Português
+## English
 
-### Sobre o Projeto
+### About
 
-O SalesTrack é uma aplicação backend desenvolvida com Java, Spring Boot e PostgreSQL para gerenciamento de produtos por meio de APIs REST.
+**SalesTrack** is a product management web application designed to demonstrate practical backend development, relational database integration and interactive data visualization.
 
-O projeto demonstra desenvolvimento backend, integração com banco de dados, operações CRUD e validação de informações.
+It combines a Java and Spring Boot REST API, PostgreSQL persistence and a dashboard built with HTML, CSS, JavaScript and Chart.js.
 
-### Tecnologias Utilizadas
+### Implemented features
 
-- Java
-- Spring Boot
-- Spring Data JPA / Hibernate
-- PostgreSQL
-- Maven
-- Git e GitHub
-- Jakarta Bean Validation
+- Product creation, retrieval, update and deletion through REST endpoints.
+- PostgreSQL persistence with Spring Data JPA.
+- Interactive product price chart.
+- Product search by name.
+- Dashboard metrics including product count, average price and maximum price.
+- Product registration through the web interface.
+- Dashboard refresh after product registration.
 
-### Funcionalidades
+### Architecture
 
-- Cadastrar produtos
-- Listar produtos
-- Consultar produtos por ID
-- Atualizar informações
-- Excluir produtos
-- Validar campos obrigatórios e preços positivos
-- Armazenar dados no PostgreSQL
+**Dashboard → REST Controller → JPA Repository → PostgreSQL**
 
-### Arquitetura Atual
+The frontend retrieves JSON data from the Spring Boot API and renders product indicators and charts.
 
-- **ProdutoController:** recebe requisições HTTP e disponibiliza os endpoints REST.
-- **Produto:** representa a entidade persistida no banco.
-- **ProdutoRepository:** realiza operações de persistência com Spring Data JPA.
-- **PostgreSQL:** armazena os produtos cadastrados.
+### API endpoints
 
-### Próximas Melhorias
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/produtos` | List products |
+| GET | `/produtos/{id}` | Get product by ID |
+| POST | `/produtos` | Create product |
+| PUT | `/produtos/{id}` | Update product |
+| DELETE | `/produtos/{id}` | Delete product |
 
-- Implementar camada Service
-- Adicionar testes automatizados para os endpoints
-- Melhorar o tratamento de erros
-- Implementar autenticação e autorização
-- Desenvolver frontend Angular
-- Configurar Docker e CI/CD
+### Roadmap
 
-### Desenvolvedora
+- Service layer and automated tests.
+- Frontend editing and deletion.
+- Authentication and authorization.
+- Docker and CI/CD.
+- Angular frontend.
+
+---
+
+## Desenvolvedora | Developer
 
 **Maristela Aparecida Costa**
 
 Bacharel em Sistemas de Informação, com MBAs em andamento em Business Intelligence, Big Data e Analytics e Cibersegurança e Proteção de Dados.
 
 GitHub: https://github.com/Maristelacosta-jpg
+
+*Projeto de portfólio e aprendizado contínuo em desenvolvimento de software.*
