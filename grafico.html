@@ -4,39 +4,63 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SalesTrack | Dashboard</title>
-  https://cdn.jsdelivr.net/npm/chart.js</script>
+
+  <!-- Carregamento correto do Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       background: #f1f5f9;
       color: #17243b;
       font-family: Arial, sans-serif;
     }
+
     header {
       background: #173b78;
       color: white;
       padding: 24px 6%;
     }
+
     header h1 { margin: 0 0 6px; }
     header p { margin: 0; color: #dbeafe; }
-    main { max-width: 1100px; margin: 28px auto; padding: 0 18px; }
+
+    main {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 18px;
+    }
+
     .cards {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 16px;
       margin-bottom: 22px;
     }
+
     .card, .painel {
       background: white;
       border-radius: 14px;
       padding: 22px;
       box-shadow: 0 3px 12px #00000012;
     }
-    .card span { color: #64748b; font-size: 14px; }
-    .card strong { display: block; font-size: 27px; margin-top: 12px; }
+
+    .card span {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .card strong {
+      display: block;
+      font-size: 27px;
+      margin-top: 12px;
+    }
+
     .painel { margin-bottom: 22px; }
     h2 { font-size: 19px; margin-top: 0; }
+
     button {
       border: 0;
       border-radius: 8px;
@@ -46,12 +70,33 @@
       cursor: pointer;
       font-weight: bold;
     }
+
     button:hover { background: #1d4ed8; }
-    button:disabled { opacity: .6; cursor: wait; }
-    .grafico { position: relative; height: 340px; margin-top: 20px; }
-    .formulario { display: flex; gap: 12px; flex-wrap: wrap; }
-    .campo { flex: 1; min-width: 180px; }
-    label { display: block; margin-bottom: 7px; font-weight: bold; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+
+    .grafico {
+      position: relative;
+      height: 340px;
+      margin-top: 20px;
+    }
+
+    .formulario {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .campo {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: bold;
+    }
+
     input {
       width: 100%;
       padding: 12px;
@@ -59,14 +104,17 @@
       border-radius: 8px;
       font-size: 15px;
     }
-    #mensagem { color: #475569; }
+
+    #mensagem, #resultado { color: #475569; }
     #resultado { margin-top: 15px; }
+
     @media (max-width: 650px) {
       .cards { grid-template-columns: 1fr; }
       .grafico { height: 280px; }
     }
   </style>
 </head>
+
 <body>
   <header>
     <h1>SalesTrack</h1>
@@ -79,10 +127,12 @@
         <span>Total de produtos</span>
         <strong id="total">0</strong>
       </div>
+
       <div class="card">
         <span>Preço médio</span>
         <strong id="media">R$ 0,00</strong>
       </div>
+
       <div class="card">
         <span>Maior preço</span>
         <strong id="maior">R$ 0,00</strong>
@@ -91,63 +141,89 @@
 
     <section class="painel">
       <h2>Preços dos produtos</h2>
-      <button id="atualizar" type="button">Atualizar dados</button>
-      <p id="mensagem" role="status">Carregando...</p>
+      <button id="atualizar" type="button">
+        Atualizar dados
+      </button>
+
+      <p id="mensagem" role="status">Carregando produtos...</p>
+
       <div class="grafico">
-        <canvas id="grafico" aria-label="Gráfico de preços dos produtos"></canvas>
+        <canvas id="grafico"></canvas>
       </div>
     </section>
 
     <section class="painel">
       <h2>Cadastrar novo produto</h2>
+
       <form id="formProduto" class="formulario">
         <div class="campo">
           <label for="nome">Nome do produto</label>
           <input id="nome" type="text" required maxlength="150"
                  placeholder="Ex.: Monitor">
         </div>
+
         <div class="campo">
           <label for="preco">Preço (R$)</label>
-          <input id="preco" type="number" min="0.01" step="0.01"
-                 required placeholder="Ex.: 899.90">
+          <input id="preco" type="number" min="0.01"
+                 step="0.01" required placeholder="Ex.: 899.90">
         </div>
+
         <div style="align-self:end">
-          <button id="salvar" type="submit">Cadastrar produto</button>
+          <button id="salvar" type="submit">
+            Cadastrar produto
+          </button>
         </div>
       </form>
+
       <p id="resultado" role="status"></p>
     </section>
   </main>
 
   <script>
     let graficoAtual = null;
-    const moeda = valor =>
-      Number(valor).toLocaleString("pt-BR", {
-        style: "currency", currency: "BRL"
+
+    function moeda(valor) {
+      return Number(valor).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
       });
+    }
 
     async function carregarProdutos() {
       const mensagem = document.getElementById("mensagem");
       mensagem.textContent = "Carregando produtos...";
 
       try {
-        const resposta = await fetch("/produtos", { cache: "no-store" });
-        if (!resposta.ok) throw new Error("HTTP " + resposta.status);
+        const resposta = await fetch("/produtos", {
+          cache: "no-store"
+        });
+
+        if (!resposta.ok) {
+          throw new Error("Erro HTTP " + resposta.status);
+        }
 
         const produtos = await resposta.json();
-        if (!Array.isArray(produtos))
-          throw new Error("Resposta inválida da API");
 
-        const precos = produtos.map(p => Number(p.preco));
-        if (precos.some(p => !Number.isFinite(p)))
-          throw new Error("Preço inválido recebido");
+        if (!Array.isArray(produtos)) {
+          throw new Error("Resposta inválida da API");
+        }
+
+        const precos = produtos.map(
+          produto => Number(produto.preco)
+        );
+
+        if (precos.some(preco => !Number.isFinite(preco))) {
+          throw new Error("Preço inválido recebido da API");
+        }
 
         const total = produtos.length;
         const soma = precos.reduce((a, b) => a + b, 0);
 
         document.getElementById("total").textContent = total;
+
         document.getElementById("media").textContent =
           moeda(total ? soma / total : 0);
+
         document.getElementById("maior").textContent =
           moeda(total ? Math.max(...precos) : 0);
 
@@ -156,15 +232,18 @@
           graficoAtual = null;
         }
 
-        if (typeof Chart === "undefined")
-          throw new Error("Chart.js não foi carregado");
+        if (typeof Chart === "undefined") {
+          throw new Error(
+            "Chart.js não foi carregado. Verifique a conexão com a internet."
+          );
+        }
 
-        if (total) {
+        if (total > 0) {
           graficoAtual = new Chart(
             document.getElementById("grafico"), {
               type: "bar",
               data: {
-                labels: produtos.map(p => p.nome),
+                labels: produtos.map(produto => produto.nome),
                 datasets: [{
                   label: "Preço (R$)",
                   data: precos,
@@ -175,7 +254,9 @@
               options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: { y: { beginAtZero: true } }
+                scales: {
+                  y: { beginAtZero: true }
+                }
               }
             }
           );
@@ -184,9 +265,10 @@
         mensagem.textContent = total
           ? total + " produto(s) encontrado(s)."
           : "Nenhum produto cadastrado.";
+
       } catch (erro) {
         mensagem.textContent = "Erro: " + erro.message;
-        console.error(erro);
+        console.error("SalesTrack:", erro);
       }
     }
 
@@ -199,6 +281,7 @@
 
         const botao = document.getElementById("salvar");
         const resultado = document.getElementById("resultado");
+
         const nome = document.getElementById("nome").value.trim();
         const preco = Number(document.getElementById("preco").value);
 
@@ -213,16 +296,24 @@
         try {
           const resposta = await fetch("/produtos", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json"
+            },
             body: JSON.stringify({ nome, preco })
           });
 
-          if (!resposta.ok)
-            throw new Error("Falha no cadastro. HTTP " + resposta.status);
+          if (!resposta.ok) {
+            throw new Error(
+              "Falha no cadastro. HTTP " + resposta.status
+            );
+          }
 
-          resultado.textContent = "Produto cadastrado com sucesso!";
+          resultado.textContent =
+            "Produto cadastrado com sucesso!";
+
           this.reset();
           await carregarProdutos();
+
         } catch (erro) {
           resultado.textContent = "Erro: " + erro.message;
         } finally {
