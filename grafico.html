@@ -1,162 +1,236 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SalesTrack - Dashboard</title>
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            color: #1e293b;
-            margin: 0;
-            padding: 30px;
-        }
-
-        .painel {
-            max-width: 850px;
-            margin: 30px auto;
-            padding: 30px;
-            background: white;
-            border-radius: 14px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        h1 {
-            color: #2563eb;
-        }
-
-        button {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        .grafico-container {
-            height: 350px;
-            position: relative;
-            margin-top: 25px;
-        }
-
-        #mensagem {
-            color: #475569;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SalesTrack | Dashboard</title>
+  https://cdn.jsdelivr.net/npm/chart.js</script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #17243b;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      background: #173b78;
+      color: white;
+      padding: 24px 6%;
+    }
+    header h1 { margin: 0 0 6px; }
+    header p { margin: 0; color: #dbeafe; }
+    main { max-width: 1100px; margin: 28px auto; padding: 0 18px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .card, .painel {
+      background: white;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 3px 12px #00000012;
+    }
+    .card span { color: #64748b; font-size: 14px; }
+    .card strong { display: block; font-size: 27px; margin-top: 12px; }
+    .painel { margin-bottom: 22px; }
+    h2 { font-size: 19px; margin-top: 0; }
+    button {
+      border: 0;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .grafico { position: relative; height: 340px; margin-top: 20px; }
+    .formulario { display: flex; gap: 12px; flex-wrap: wrap; }
+    .campo { flex: 1; min-width: 180px; }
+    label { display: block; margin-bottom: 7px; font-weight: bold; }
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    #mensagem { color: #475569; }
+    #resultado { margin-top: 15px; }
+    @media (max-width: 650px) {
+      .cards { grid-template-columns: 1fr; }
+      .grafico { height: 280px; }
+    }
+  </style>
 </head>
-
 <body>
-    <main class="painel">
-        <h1>SalesTrack</h1>
-        <p>Dashboard de produtos</p>
+  <header>
+    <h1>SalesTrack</h1>
+    <p>Dashboard de gestão de produtos</p>
+  </header>
 
-        <h2>Preços dos produtos</h2>
+  <main>
+    <section class="cards">
+      <div class="card">
+        <span>Total de produtos</span>
+        <strong id="total">0</strong>
+      </div>
+      <div class="card">
+        <span>Preço médio</span>
+        <strong id="media">R$ 0,00</strong>
+      </div>
+      <div class="card">
+        <span>Maior preço</span>
+        <strong id="maior">R$ 0,00</strong>
+      </div>
+    </section>
 
-        <button id="atualizar" type="button">
-            Atualizar gráfico
-        </button>
+    <section class="painel">
+      <h2>Preços dos produtos</h2>
+      <button id="atualizar" type="button">Atualizar dados</button>
+      <p id="mensagem" role="status">Carregando...</p>
+      <div class="grafico">
+        <canvas id="grafico" aria-label="Gráfico de preços dos produtos"></canvas>
+      </div>
+    </section>
 
-        <p id="mensagem" role="status">
-            Carregando produtos...
-        </p>
-
-        <div class="grafico-container">
-            <canvas id="grafico"></canvas>
+    <section class="painel">
+      <h2>Cadastrar novo produto</h2>
+      <form id="formProduto" class="formulario">
+        <div class="campo">
+          <label for="nome">Nome do produto</label>
+          <input id="nome" type="text" required maxlength="150"
+                 placeholder="Ex.: Monitor">
         </div>
-    </main>
+        <div class="campo">
+          <label for="preco">Preço (R$)</label>
+          <input id="preco" type="number" min="0.01" step="0.01"
+                 required placeholder="Ex.: 899.90">
+        </div>
+        <div style="align-self:end">
+          <button id="salvar" type="submit">Cadastrar produto</button>
+        </div>
+      </form>
+      <p id="resultado" role="status"></p>
+    </section>
+  </main>
 
-    <script>
-        let graficoAtual = null;
+  <script>
+    let graficoAtual = null;
+    const moeda = valor =>
+      Number(valor).toLocaleString("pt-BR", {
+        style: "currency", currency: "BRL"
+      });
 
-        async function carregarProdutos() {
-            const mensagem = document.getElementById("mensagem");
+    async function carregarProdutos() {
+      const mensagem = document.getElementById("mensagem");
+      mensagem.textContent = "Carregando produtos...";
 
-            mensagem.textContent = "Carregando produtos...";
+      try {
+        const resposta = await fetch("/produtos", { cache: "no-store" });
+        if (!resposta.ok) throw new Error("HTTP " + resposta.status);
 
-            try {
-                const resposta = await fetch("/produtos", {
-                    cache: "no-store"
-                });
+        const produtos = await resposta.json();
+        if (!Array.isArray(produtos))
+          throw new Error("Resposta inválida da API");
 
-                if (!resposta.ok) {
-                    throw new Error("Erro HTTP " + resposta.status);
-                }
+        const precos = produtos.map(p => Number(p.preco));
+        if (precos.some(p => !Number.isFinite(p)))
+          throw new Error("Preço inválido recebido");
 
-                const produtos = await resposta.json();
+        const total = produtos.length;
+        const soma = precos.reduce((a, b) => a + b, 0);
 
-                if (!Array.isArray(produtos)) {
-                    throw new Error("Resposta inválida da API");
-                }
+        document.getElementById("total").textContent = total;
+        document.getElementById("media").textContent =
+          moeda(total ? soma / total : 0);
+        document.getElementById("maior").textContent =
+          moeda(total ? Math.max(...precos) : 0);
 
-                if (typeof Chart === "undefined") {
-                    throw new Error("Chart.js não foi carregado");
-                }
-
-                if (graficoAtual) {
-                    graficoAtual.destroy();
-                    graficoAtual = null;
-                }
-
-                if (produtos.length === 0) {
-                    mensagem.textContent = "Nenhum produto cadastrado.";
-                    return;
-                }
-
-                const nomes = produtos.map(produto => produto.nome);
-                const precos = produtos.map(produto => Number(produto.preco));
-
-                if (precos.some(preco => !Number.isFinite(preco))) {
-                    throw new Error("Preço inválido recebido da API");
-                }
-
-                const canvas = document.getElementById("grafico");
-
-                graficoAtual = new Chart(canvas, {
-                    type: "bar",
-                    data: {
-                        labels: nomes,
-                        datasets: [{
-                            label: "Preço (R$)",
-                            data: precos,
-                            backgroundColor: "#2563eb",
-                            borderRadius: 6
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            y: {
-                                beginAtZero: true
-                            }
-                        }
-                    }
-                });
-
-                mensagem.textContent =
-                    produtos.length + " produto(s) encontrado(s).";
-
-            } catch (erro) {
-                mensagem.textContent =
-                    "Erro ao carregar produtos: " + erro.message;
-
-                console.error("SalesTrack:", erro);
-            }
+        if (graficoAtual) {
+          graficoAtual.destroy();
+          graficoAtual = null;
         }
 
-        document.getElementById("atualizar")
-            .addEventListener("click", carregarProdutos);
+        if (typeof Chart === "undefined")
+          throw new Error("Chart.js não foi carregado");
 
-        carregarProdutos();
-    </script>
+        if (total) {
+          graficoAtual = new Chart(
+            document.getElementById("grafico"), {
+              type: "bar",
+              data: {
+                labels: produtos.map(p => p.nome),
+                datasets: [{
+                  label: "Preço (R$)",
+                  data: precos,
+                  backgroundColor: "#2563eb",
+                  borderRadius: 6
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+              }
+            }
+          );
+        }
+
+        mensagem.textContent = total
+          ? total + " produto(s) encontrado(s)."
+          : "Nenhum produto cadastrado.";
+      } catch (erro) {
+        mensagem.textContent = "Erro: " + erro.message;
+        console.error(erro);
+      }
+    }
+
+    document.getElementById("atualizar")
+      .addEventListener("click", carregarProdutos);
+
+    document.getElementById("formProduto")
+      .addEventListener("submit", async function(evento) {
+        evento.preventDefault();
+
+        const botao = document.getElementById("salvar");
+        const resultado = document.getElementById("resultado");
+        const nome = document.getElementById("nome").value.trim();
+        const preco = Number(document.getElementById("preco").value);
+
+        if (!nome || !Number.isFinite(preco) || preco <= 0) {
+          resultado.textContent = "Informe nome e preço válido.";
+          return;
+        }
+
+        botao.disabled = true;
+        resultado.textContent = "Salvando...";
+
+        try {
+          const resposta = await fetch("/produtos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nome, preco })
+          });
+
+          if (!resposta.ok)
+            throw new Error("Falha no cadastro. HTTP " + resposta.status);
+
+          resultado.textContent = "Produto cadastrado com sucesso!";
+          this.reset();
+          await carregarProdutos();
+        } catch (erro) {
+          resultado.textContent = "Erro: " + erro.message;
+        } finally {
+          botao.disabled = false;
+        }
+      });
+
+    carregarProdutos();
+  </script>
 </body>
 </html>
