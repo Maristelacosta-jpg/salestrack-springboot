@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SalesTrack - Dashboard</title>
 
-    https://cdn.jsdelivr.net/npm/chart.js</script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         body {
             font-family: Arial, sans-serif;
             background: #f1f5f9;
+            color: #1e293b;
             margin: 0;
             padding: 30px;
-            color: #1e293b;
         }
 
         .painel {
@@ -22,7 +22,7 @@
             padding: 30px;
             background: white;
             border-radius: 14px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         }
 
         h1 {
@@ -61,11 +61,13 @@
 
         <h2>Preços dos produtos</h2>
 
-        <button onclick="carregarProdutos()">
+        <button id="atualizar" type="button">
             Atualizar gráfico
         </button>
 
-        <p id="mensagem">Carregando produtos...</p>
+        <p id="mensagem" role="status">
+            Carregando produtos...
+        </p>
 
         <div class="grafico-container">
             <canvas id="grafico"></canvas>
@@ -109,10 +111,10 @@
                     return;
                 }
 
-                const nomes = produtos.map(p => p.nome);
-                const precos = produtos.map(p => Number(p.preco));
+                const nomes = produtos.map(produto => produto.nome);
+                const precos = produtos.map(produto => Number(produto.preco));
 
-                if (precos.some(p => !Number.isFinite(p))) {
+                if (precos.some(preco => !Number.isFinite(preco))) {
                     throw new Error("Preço inválido recebido da API");
                 }
 
@@ -147,9 +149,12 @@
                 mensagem.textContent =
                     "Erro ao carregar produtos: " + erro.message;
 
-                console.error(erro);
+                console.error("SalesTrack:", erro);
             }
         }
+
+        document.getElementById("atualizar")
+            .addEventListener("click", carregarProdutos);
 
         carregarProdutos();
     </script>
