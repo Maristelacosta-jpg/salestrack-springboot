@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SalesTrack - Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      padding: 30px;
+    }
+    .painel {
+      max-width: 750px;
+      margin: auto;
+      padding: 25px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #0001;
+    }
+    canvas { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="painel">
+    <h1>SalesTrack</h1>
+    <h2>Preços dos produtos</h2>
+    <canvas id="grafico"></canvas>
+  </div>
+
+  https://cdn.jsdelivr.net/npm/chart.js</script>
+  <script>
+    // Dados de exemplo
+    const produtos = ["Notebook", "Monitor", "Teclado", "Mouse"];
+    const precos = [3200, 900, 150, 80];
+
+    new Chart(document.getElementById("grafico"), {
+      type: "bar",
+      data: {
+        labels: produtos,
+        datasets: [{
+          label: "Preço (R$)",
+          data: precos,
+          backgroundColor: "#2563eb",
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
