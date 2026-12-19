@@ -1,89 +1,157 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SalesTrack - Dashboard</title>
-  https://cdn.jsdelivr.net/npm/chart.js</script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f3f6fb;
-      padding: 30px;
-    }
-    .painel {
-      max-width: 800px;
-      margin: auto;
-      background: white;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 3px 12px #0002;
-    }
-    h1 { color: #1d4ed8; }
-    #mensagem { color: #555; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SalesTrack - Dashboard</title>
+
+    https://cdn.jsdelivr.net/npm/chart.js</script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+            color: #1e293b;
+        }
+
+        .painel {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2563eb;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .grafico-container {
+            height: 350px;
+            position: relative;
+            margin-top: 25px;
+        }
+
+        #mensagem {
+            color: #475569;
+        }
+    </style>
 </head>
+
 <body>
-  <div class="painel">
-    <h1>SalesTrack</h1>
-    <h2>Preços dos produtos</h2>
-    <p id="mensagem">Carregando produtos...</p>
-    <canvas id="grafico"></canvas>
-  </div>
+    <main class="painel">
+        <h1>SalesTrack</h1>
+        <p>Dashboard de produtos</p>
 
-  <script>
-    async function carregarProdutos() {
-      const mensagem = document.getElementById("mensagem");
+        <h2>Preços dos produtos</h2>
 
-      try {
-        const resposta = await fetch("/produtos");
+        <button onclick="carregarProdutos()">
+            Atualizar gráfico
+        </button>
 
-        if (!resposta.ok) {
-          throw new Error("Erro HTTP " + resposta.status);
-        }
+        <p id="mensagem">Carregando produtos...</p>
 
-        const produtos = await resposta.json();
+        <div class="grafico-container">
+            <canvas id="grafico"></canvas>
+        </div>
+    </main>
 
-        if (produtos.length === 0) {
-          mensagem.textContent = "Nenhum produto cadastrado.";
-          return;
-        }
+    <script>
+        let graficoAtual = null;
 
-        const nomes = produtos.map(p => p.nome);
-        const precos = produtos.map(p => Number(p.preco));
+        async function carregarProdutos() {
+            const mensagem = document.getElementById("mensagem");
 
-        mensagem.textContent =
-          produtos.length + " produto(s) encontrado(s).";
+            mensagem.textContent = "Carregando produtos...";
 
-        new Chart(document.getElementById("grafico"), {
-          type: "bar",
-          data: {
-            labels: nomes,
-            datasets: [{
-              label: "Preço (R$)",
-              data: precos,
-              backgroundColor: "#2563eb",
-              borderRadius: 6
-            }]
-          },
-          options: {
-            responsive: true,
-            scales: {
-              y: {
-                beginAtZero: true
-              }
+            try {
+                const resposta = await fetch("/produtos", {
+                    cache: "no-store"
+                });
+
+                if (!resposta.ok) {
+                    throw new Error("Erro HTTP " + resposta.status);
+                }
+
+                const produtos = await resposta.json();
+
+                if (!Array.isArray(produtos)) {
+                    throw new Error("Resposta inválida da API");
+                }
+
+                if (typeof Chart === "undefined") {
+                    throw new Error("Chart.js não foi carregado");
+                }
+
+                if (graficoAtual) {
+                    graficoAtual.destroy();
+                    graficoAtual = null;
+                }
+
+                if (produtos.length === 0) {
+                    mensagem.textContent = "Nenhum produto cadastrado.";
+                    return;
+                }
+
+                const nomes = produtos.map(p => p.nome);
+                const precos = produtos.map(p => Number(p.preco));
+
+                if (precos.some(p => !Number.isFinite(p))) {
+                    throw new Error("Preço inválido recebido da API");
+                }
+
+                const canvas = document.getElementById("grafico");
+
+                graficoAtual = new Chart(canvas, {
+                    type: "bar",
+                    data: {
+                        labels: nomes,
+                        datasets: [{
+                            label: "Preço (R$)",
+                            data: precos,
+                            backgroundColor: "#2563eb",
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+
+                mensagem.textContent =
+                    produtos.length + " produto(s) encontrado(s).";
+
+            } catch (erro) {
+                mensagem.textContent =
+                    "Erro ao carregar produtos: " + erro.message;
+
+                console.error(erro);
             }
-          }
-        });
+        }
 
-      } catch (erro) {
-        mensagem.textContent =
-          "Não foi possível carregar os produtos: " + erro.message;
-        console.error(erro);
-      }
-    }
-
-    carregarProdutos();
-  </script>
+        carregarProdutos();
+    </script>
 </body>
 </html>
