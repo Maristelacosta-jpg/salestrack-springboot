@@ -1,0 +1,16 @@
+# Arquivos temporários
+*.log
+erro.txt
+.env
+.env.*
+
+# Segredos e configurações locais
+application-local.properties
+application-secret.properties
+# Arquivos gerados pelo Maven
+target/
+**/target/
+
+# Configurações dos editores
+.vscode/
+.idea/
