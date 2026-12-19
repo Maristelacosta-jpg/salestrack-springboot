@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SalesTrack | Dashboard</title>
 
-  <!-- Carregamento correto do Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
@@ -72,7 +71,7 @@
     }
 
     button:hover { background: #1d4ed8; }
-    button:disabled { opacity: 0.6; cursor: wait; }
+    button:disabled { opacity: .6; cursor: wait; }
 
     .grafico {
       position: relative;
@@ -103,6 +102,11 @@
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 15px;
+    }
+
+    .pesquisa {
+      max-width: 420px;
+      margin: 16px 0;
     }
 
     #mensagem, #resultado { color: #475569; }
@@ -141,11 +145,23 @@
 
     <section class="painel">
       <h2>Preços dos produtos</h2>
+
+      <div class="pesquisa">
+        <label for="pesquisa">Pesquisar produto</label>
+        <input
+          type="search"
+          id="pesquisa"
+          placeholder="Digite o nome do produto..."
+        >
+      </div>
+
       <button id="atualizar" type="button">
         Atualizar dados
       </button>
 
-      <p id="mensagem" role="status">Carregando produtos...</p>
+      <p id="mensagem" role="status">
+        Carregando produtos...
+      </p>
 
       <div class="grafico">
         <canvas id="grafico"></canvas>
@@ -158,14 +174,25 @@
       <form id="formProduto" class="formulario">
         <div class="campo">
           <label for="nome">Nome do produto</label>
-          <input id="nome" type="text" required maxlength="150"
-                 placeholder="Ex.: Monitor">
+          <input
+            id="nome"
+            type="text"
+            required
+            maxlength="150"
+            placeholder="Ex.: Monitor"
+          >
         </div>
 
         <div class="campo">
           <label for="preco">Preço (R$)</label>
-          <input id="preco" type="number" min="0.01"
-                 step="0.01" required placeholder="Ex.: 899.90">
+          <input
+            id="preco"
+            type="number"
+            min="0.01"
+            step="0.01"
+            required
+            placeholder="Ex.: 899.90"
+          >
         </div>
 
         <div style="align-self:end">
@@ -181,12 +208,82 @@
 
   <script>
     let graficoAtual = null;
+    let produtosCarregados = [];
 
     function moeda(valor) {
       return Number(valor).toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL"
       });
+    }
+
+    function atualizarPainel() {
+      const termo = document.getElementById("pesquisa")
+        .value.trim().toLocaleLowerCase("pt-BR");
+
+      const produtos = produtosCarregados.filter(produto =>
+        String(produto.nome)
+          .toLocaleLowerCase("pt-BR")
+          .includes(termo)
+      );
+
+      const precos = produtos.map(produto =>
+        Number(produto.preco)
+      );
+
+      const total = produtos.length;
+      const soma = precos.reduce((a, b) => a + b, 0);
+
+      document.getElementById("total").textContent = total;
+      document.getElementById("media").textContent =
+        moeda(total ? soma / total : 0);
+      document.getElementById("maior").textContent =
+        moeda(total ? Math.max(...precos) : 0);
+
+      if (graficoAtual) {
+        graficoAtual.destroy();
+        graficoAtual = null;
+      }
+
+      const mensagem = document.getElementById("mensagem");
+
+      if (total === 0) {
+        mensagem.textContent = termo
+          ? "Nenhum produto encontrado na pesquisa."
+          : "Nenhum produto cadastrado.";
+        return;
+      }
+
+      if (typeof Chart === "undefined") {
+        mensagem.textContent =
+          "Chart.js não foi carregado. Verifique a internet.";
+        return;
+      }
+
+      graficoAtual = new Chart(
+        document.getElementById("grafico"), {
+          type: "bar",
+          data: {
+            labels: produtos.map(produto => produto.nome),
+            datasets: [{
+              label: "Preço (R$)",
+              data: precos,
+              backgroundColor: "#2563eb",
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true }
+            }
+          }
+        }
+      );
+
+      mensagem.textContent =
+        total + " produto(s) encontrado(s).";
     }
 
     async function carregarProdutos() {
@@ -208,69 +305,23 @@
           throw new Error("Resposta inválida da API");
         }
 
-        const precos = produtos.map(
-          produto => Number(produto.preco)
-        );
-
-        if (precos.some(preco => !Number.isFinite(preco))) {
+        if (produtos.some(produto =>
+          !Number.isFinite(Number(produto.preco))
+        )) {
           throw new Error("Preço inválido recebido da API");
         }
 
-        const total = produtos.length;
-        const soma = precos.reduce((a, b) => a + b, 0);
-
-        document.getElementById("total").textContent = total;
-
-        document.getElementById("media").textContent =
-          moeda(total ? soma / total : 0);
-
-        document.getElementById("maior").textContent =
-          moeda(total ? Math.max(...precos) : 0);
-
-        if (graficoAtual) {
-          graficoAtual.destroy();
-          graficoAtual = null;
-        }
-
-        if (typeof Chart === "undefined") {
-          throw new Error(
-            "Chart.js não foi carregado. Verifique a conexão com a internet."
-          );
-        }
-
-        if (total > 0) {
-          graficoAtual = new Chart(
-            document.getElementById("grafico"), {
-              type: "bar",
-              data: {
-                labels: produtos.map(produto => produto.nome),
-                datasets: [{
-                  label: "Preço (R$)",
-                  data: precos,
-                  backgroundColor: "#2563eb",
-                  borderRadius: 6
-                }]
-              },
-              options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                  y: { beginAtZero: true }
-                }
-              }
-            }
-          );
-        }
-
-        mensagem.textContent = total
-          ? total + " produto(s) encontrado(s)."
-          : "Nenhum produto cadastrado.";
+        produtosCarregados = produtos;
+        atualizarPainel();
 
       } catch (erro) {
         mensagem.textContent = "Erro: " + erro.message;
         console.error("SalesTrack:", erro);
       }
     }
+
+    document.getElementById("pesquisa")
+      .addEventListener("input", atualizarPainel);
 
     document.getElementById("atualizar")
       .addEventListener("click", carregarProdutos);
@@ -286,7 +337,8 @@
         const preco = Number(document.getElementById("preco").value);
 
         if (!nome || !Number.isFinite(preco) || preco <= 0) {
-          resultado.textContent = "Informe nome e preço válido.";
+          resultado.textContent =
+            "Informe nome e preço válido.";
           return;
         }
 
@@ -312,6 +364,7 @@
             "Produto cadastrado com sucesso!";
 
           this.reset();
+          document.getElementById("pesquisa").value = "";
           await carregarProdutos();
 
         } catch (erro) {
