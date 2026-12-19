@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SalesTrack - Dashboard</title>
+  https://cdn.jsdelivr.net/npm/chart.js</script>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -11,47 +12,78 @@
       padding: 30px;
     }
     .painel {
-      max-width: 750px;
+      max-width: 800px;
       margin: auto;
-      padding: 25px;
       background: white;
+      padding: 25px;
       border-radius: 12px;
-      box-shadow: 0 3px 12px #0001;
+      box-shadow: 0 3px 12px #0002;
     }
-    canvas { width: 100%; }
+    h1 { color: #1d4ed8; }
+    #mensagem { color: #555; }
   </style>
 </head>
 <body>
   <div class="painel">
     <h1>SalesTrack</h1>
     <h2>Preços dos produtos</h2>
+    <p id="mensagem">Carregando produtos...</p>
     <canvas id="grafico"></canvas>
   </div>
 
-  https://cdn.jsdelivr.net/npm/chart.js</script>
   <script>
-    // Dados de exemplo
-    const produtos = ["Notebook", "Monitor", "Teclado", "Mouse"];
-    const precos = [3200, 900, 150, 80];
+    async function carregarProdutos() {
+      const mensagem = document.getElementById("mensagem");
 
-    new Chart(document.getElementById("grafico"), {
-      type: "bar",
-      data: {
-        labels: produtos,
-        datasets: [{
-          label: "Preço (R$)",
-          data: precos,
-          backgroundColor: "#2563eb",
-          borderRadius: 6
-        }]
-      },
-      options: {
-        responsive: true,
-        scales: {
-          y: { beginAtZero: true }
+      try {
+        const resposta = await fetch("/produtos");
+
+        if (!resposta.ok) {
+          throw new Error("Erro HTTP " + resposta.status);
         }
+
+        const produtos = await resposta.json();
+
+        if (produtos.length === 0) {
+          mensagem.textContent = "Nenhum produto cadastrado.";
+          return;
+        }
+
+        const nomes = produtos.map(p => p.nome);
+        const precos = produtos.map(p => Number(p.preco));
+
+        mensagem.textContent =
+          produtos.length + " produto(s) encontrado(s).";
+
+        new Chart(document.getElementById("grafico"), {
+          type: "bar",
+          data: {
+            labels: nomes,
+            datasets: [{
+              label: "Preço (R$)",
+              data: precos,
+              backgroundColor: "#2563eb",
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                beginAtZero: true
+              }
+            }
+          }
+        });
+
+      } catch (erro) {
+        mensagem.textContent =
+          "Não foi possível carregar os produtos: " + erro.message;
+        console.error(erro);
       }
-    });
+    }
+
+    carregarProdutos();
   </script>
 </body>
 </html>
